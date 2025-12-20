@@ -1,13 +1,18 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Typography } from "@mui/material";
 import { useParams, Link } from "react-router-dom";
-
+import fetchModel from "../../lib/fetchModelData";
 import "./styles.css";
-import models from "../../modelData/models";
 
 function UserDetail() {
   const { userId } = useParams();
-  const user = models.userModel(userId); // Lấy thông tin người dùng
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    fetchModel(`/users/${userId}`).then((data) => setUser(data));
+  }, [userId]);
+
+  if (!user) return <div>Loading...</div>;
 
   return (
     <div>

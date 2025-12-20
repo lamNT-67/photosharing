@@ -1,39 +1,49 @@
-import React, { useEffect, useState } from "react";
-import { AppBar, Toolbar, Typography } from "@mui/material";
-import { useLocation } from "react-router-dom";
-import models from "../../modelData/models";
+import React from "react";
+import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
-function TopBar() {
-  const location = useLocation();
-  const [rightText, setRightText] = useState("");
+function TopBar({ currentUser, setCurrentUser }) {
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const users = models.userListModel();
-    let text = "";
-
-    if (location.pathname === "/users") {
-      text = "User List";
-    } else if (
-      location.pathname.startsWith("/users/") &&
-      !location.pathname.includes("/photos")
-    ) {
-      const userId = location.pathname.split("/")[2];
-      const user = users.find((u) => u._id === userId);
-      if (user) text = `${user.first_name} ${user.last_name}`;
-    } else if (location.pathname.startsWith("/photos/")) {
-      const userId = location.pathname.split("/")[2];
-      const user = users.find((u) => u._id === userId);
-      if (user) text = `Photos of ${user.first_name} ${user.last_name}`;
+  const handleLogout = async () => {
+    try {
+      await fetch("http://localhost:8081/admin/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      setCurrentUser(null);
+      navigate("/login");
+    } catch (err) {
+      alert("Logout failed");
     }
-
-    setRightText(text);
-  }, [location]);
+  };
 
   return (
-    <AppBar position="static" color="primary">
+    <AppBar position="static">
       <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
         <Typography variant="h6">Tung Lam</Typography>
-        <Typography variant="h6">{rightText}</Typography>
+
+        {currentUser ? (
+          <div>
+            <Typography variant="body1" component="span" sx={{ mr: 2 }}>
+              Hi {currentUser.first_name}
+            </Typography>
+
+            <Button
+              color="inherit"
+              onClick={() => navigate("/add-photo")}
+              sx={{ mr: 1 }}
+            >
+              Add Photo
+            </Button>
+
+            <Button color="inherit" onClick={handleLogout}>
+              Logout
+            </Button>
+          </div>
+        ) : (
+          <Typography variant="body1">Please Login</Typography>
+        )}
       </Toolbar>
     </AppBar>
   );

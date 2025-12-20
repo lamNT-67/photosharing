@@ -1,36 +1,25 @@
-import React from "react";
-import { Divider, List, ListItem, ListItemText } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { List, ListItem, ListItemText } from "@mui/material";
+import fetchModel from "../../lib/fetchModelData";
 
-import "./styles.css";
-import models from "../../modelData/models";
-
-/**
- * Define UserList, a React component of Project 4.
- */
 function UserList() {
-  const users = models.userListModel();
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetchModel("/users/list").then((data) => setUsers(data));
+  }, []);
 
   return (
-    <div>
-      <List component="nav">
-        {users.map((item) => (
-          <React.Fragment key={item._id}>
-            <ListItem>
-              <Link
-                to={`/users/${item._id}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <ListItemText
-                  primary={`${item.first_name} ${item.last_name}`}
-                />
-              </Link>
-            </ListItem>
-            <Divider />
-          </React.Fragment>
-        ))}
-      </List>
-    </div>
+    <List>
+      {users.map((user) => (
+        <ListItem key={user._id}>
+          <Link to={`/users/${user._id}`}>
+            <ListItemText primary={`${user.first_name} ${user.last_name}`} />
+          </Link>
+        </ListItem>
+      ))}
+    </List>
   );
 }
 
